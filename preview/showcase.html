@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Kanbanly — Full Stack Kanban Board App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #241c1a;
+    --bg-2: #2c2220;
+    --panel: #2f2523;
+    --panel-border: #4a3b37;
+    --ink: #f3ece4;
+    --sub: #b5a49c;
+    --cream: #f4ecdf;
+    --cream-ink: #2b2420;
+    --teal: #3f7d76;
+    --terracotta: #d97757;
+    --amber: #d9a441;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(217,119,87,0.10), transparent 45%),
+      radial-gradient(circle at 85% 100%, rgba(63,125,118,0.12), transparent 40%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    padding:56px 20px;
+    display:flex;
+    justify-content:center;
+  }
+  .frame{
+    width:100%;
+    max-width:1100px;
+    background:#1e1715;
+    border:1px solid var(--panel-border);
+    border-radius:20px;
+    padding:48px 40px 32px;
+  }
+  header{ text-align:center; margin-bottom:40px; }
+  .kicker{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--terracotta);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Sora', sans-serif;
+    font-weight:800;
+    font-size:38px;
+    margin:0 0 8px;
+    letter-spacing:-0.01em;
+  }
+  h1 .pin{ margin-right:8px; }
+  header p{
+    color:var(--sub);
+    font-size:15px;
+    margin:0;
+  }
+
+  .panels{
+    display:grid;
+    grid-template-columns:1fr 1fr 1.3fr;
+    gap:18px;
+    align-items:stretch;
+    margin-bottom:36px;
+  }
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:14px;
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-bottom:12px;
+  }
+  .dot{ width:9px; height:9px; border-radius:50%; }
+  .dot.r{ background:#e05b4f; }
+  .dot.y{ background:#d9a441; }
+  .dot.g{ background:#3f7d76; }
+  .panel-label{
+    margin-left:6px;
+    font-size:11px;
+    color:var(--sub);
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  /* Panel 1: Login */
+  .login-card{
+    background:var(--cream);
+    color:var(--cream-ink);
+    border-radius:10px;
+    flex:1;
+    padding:18px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    position:relative;
+    overflow:hidden;
+  }
+  .login-card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:4px;
+    background:linear-gradient(90deg, #3f7d76, #d9a441, #d97757);
+  }
+  .login-card h2{
+    font-family:'Sora'; font-weight:800; font-size:17px; margin:6px 0 0;
+  }
+  .login-card .sub{ font-size:10.5px; color:#8a7d72; margin-bottom:6px; }
+  .mini-label{ font-family:'JetBrains Mono', monospace; font-size:8px; letter-spacing:0.08em; color:#8a7d72; }
+  .mini-field{ width:100%; height:20px; border-radius:5px; background:#fff; border:1px solid #e7ddcd; }
+  .mini-cta{
+    width:100%; height:24px; border-radius:6px; background:var(--teal);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-family:'Sora'; font-weight:700; font-size:10px; margin-top:4px;
+  }
+
+  /* Panel 2: Boards list */
+  .boards-card{
+    background:var(--bg-2);
+    border-radius:10px;
+    flex:1;
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .boards-top{ display:flex; justify-content:space-between; align-items:center; }
+  .boards-top .title{ font-family:'Sora'; font-weight:800; font-size:14px; color:var(--terracotta); }
+  .boards-top .user{ font-family:'JetBrains Mono', monospace; font-size:7.5px; color:var(--sub); }
+  .board-tile{
+    background:var(--cream);
+    color:var(--cream-ink);
+    border-radius:8px;
+    padding:10px;
+    position:relative;
+  }
+  .board-tile .pin-dot{ position:absolute; top:6px; right:8px; width:6px; height:6px; border-radius:50%; background:var(--amber); }
+  .board-tile .name{ font-family:'Sora'; font-weight:700; font-size:11.5px; margin-bottom:8px; }
+  .board-tile .del{
+    font-size:8px; color:var(--terracotta); border:1px solid var(--terracotta);
+    border-radius:5px; padding:3px 7px; display:inline-block;
+  }
+  .new-board-row{ display:flex; gap:6px; }
+  .new-board-row .in{ flex:1; height:18px; border-radius:5px; background:#fff; }
+  .new-board-row .btn{ width:44px; height:18px; border-radius:5px; background:var(--teal); }
+
+  /* Panel 3: Board view */
+  .board-view{
+    background:var(--bg-2);
+    border-radius:10px;
+    flex:1;
+    padding:14px;
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:8px;
+  }
+  .col{ display:flex; flex-direction:column; gap:5px; }
+  .col-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size:8px;
+    font-weight:700;
+    letter-spacing:0.03em;
+    color:var(--ink);
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:2px;
+  }
+  .mini-card{
+    background:var(--cream);
+    color:var(--cream-ink);
+    border-radius:5px;
+    padding:5px 6px;
+    font-size:8px;
+    font-weight:600;
+  }
+
+  /* Tech stack */
+  .stack{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:30px;
+  }
+  .pill{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    padding:7px 14px;
+    border-radius:999px;
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    color:var(--ink);
+  }
+
+  /* Features */
+  .features{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px 40px;
+    max-width:720px;
+    margin:0 auto 34px;
+  }
+  .feature{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:14px;
+    color:#e2d8ce;
+  }
+  .check{
+    width:16px; height:16px;
+    border-radius:5px;
+    background:rgba(63,125,118,0.18);
+    color:var(--teal);
+    display:flex; align-items:center; justify-content:center;
+    font-size:10px;
+    flex-shrink:0;
+  }
+
+  footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-top:1px solid var(--panel-border);
+    padding-top:20px;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .credit{ font-size:13px; color:var(--sub); }
+  .credit b{ color:var(--ink); }
+  .gh-btn{
+    font-family:'Inter';
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink);
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    padding:9px 16px;
+    border-radius:9px;
+    text-decoration:none;
+  }
+
+  @media (max-width:760px){
+    .panels{ grid-template-columns:1fr; }
+    .features{ grid-template-columns:1fr; }
+    h1{ font-size:28px; }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <header>
+      <div class="kicker">Personal Project</div>
+      <h1><span class="pin">📌</span>Kanbanly</h1>
+      <p>A Full Stack Kanban Board App with Drag &amp; Drop</p>
+    </header>
+
+    <div class="panels">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="panel-label">Login Page</span>
+        </div>
+        <div class="login-card">
+          <h2>Welcome back</h2>
+          <div class="sub">Log in to see your boards</div>
+          <div class="mini-label">EMAIL</div>
+          <div class="mini-field"></div>
+          <div class="mini-label">PASSWORD</div>
+          <div class="mini-field"></div>
+          <div class="mini-cta">Log In</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="panel-label">My Boards</span>
+        </div>
+        <div class="boards-card">
+          <div class="boards-top">
+            <span class="title">My Boards</span>
+            <span class="user">Hi, Paridhi Agrawal</span>
+          </div>
+          <div class="new-board-row">
+            <div class="in"></div>
+            <div class="btn"></div>
+          </div>
+          <div class="board-tile">
+            <span class="pin-dot"></span>
+            <div class="name">study timetable</div>
+            <span class="del">Delete</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="panel-label">study timetable — Board</span>
+        </div>
+        <div class="board-view">
+          <div class="col">
+            <div class="col-title">PRIORITY TODAY · 3</div>
+            <div class="mini-card">Complete today's DSA topic</div>
+            <div class="mini-card">Finish HTML/CSS lesson</div>
+            <div class="mini-card">Revise DBMS</div>
+          </div>
+          <div class="col">
+            <div class="col-title">TO DO · 4</div>
+            <div class="mini-card">Learn JavaScript</div>
+            <div class="mini-card">Learn SQL basics</div>
+            <div class="mini-card">Read API documentation</div>
+          </div>
+          <div class="col">
+            <div class="col-title">IN PROGRESS · 4</div>
+            <div class="mini-card">Web Development</div>
+            <div class="mini-card">Git &amp; GitHub</div>
+            <div class="mini-card">Dsa Practice</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <span class="pill">React.js</span>
+      <span class="pill">Node.js</span>
+      <span class="pill">Express.js</span>
+      <span class="pill">MongoDB</span>
+      <span class="pill">JWT Auth</span>
+      <span class="pill">Vite</span>
+    </div>
+
+    <div class="features">
+      <div class="feature"><span class="check">✓</span>Create &amp; Delete Boards</div>
+      <div class="feature"><span class="check">✓</span>JWT Authentication</div>
+      <div class="feature"><span class="check">✓</span>Custom Lists per Board</div>
+      <div class="feature"><span class="check">✓</span>Add / Delete Cards</div>
+      <div class="feature"><span class="check">✓</span>Priority-Based Organization</div>
+      <div class="feature"><span class="check">✓</span>REST APIs with Middleware</div>
+    </div>
+
+    <footer>
+      <div class="credit"><b>Paridhi Agrawal</b> — Pranveer Singh Institute of Technology</div>
+      <a class="gh-btn" href="#">View on GitHub →</a>
+    </footer>
+  </div>
+</body>
+</html>

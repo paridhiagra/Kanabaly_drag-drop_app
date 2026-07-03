@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}  
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  boards Board[]
+}
+
+model Board {
+  id        String   @id @default(uuid())
+  title     String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  lists List[]
+}
+
+model List {
+  id       String @id @default(uuid())
+  title    String
+  position Float
+
+  board   Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  boardId String
+
+  cards Card[]
+}
+
+model Card {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  position    Float
+  createdAt   DateTime @default(now())
+
+  list   List   @relation(fields: [listId], references: [id], onDelete: Cascade)
+  listId String
+}
